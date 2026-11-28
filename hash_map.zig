@@ -85,6 +85,13 @@ pub fn main() !void {
     defer _ = gpa.deinit();
     const malloc = gpa.allocator();
     //now we start the table initialization
-    var mymap = try table.new_table(malloc, 2);
+    const mymap = try table.new_table(malloc, 2);
     defer mymap.detable(malloc);
+
+    //okay now let's work with the hashmap
+    //create 2 new entries and insert them in the map
+    //due to collisions there is a high chance only one of
+    //them got into the bucket.
+    try mymap.map_put(malloc, "Rhema", 17);
+    try mymap.map_put(malloc, "Frank", 14);
 }
