@@ -34,8 +34,6 @@ pub fn main() !void {
     defer _ = gpa.deinit();
     const malloc = gpa.allocator();
     //now that we have the allocator, we can now create new entries
-    const entry1 = entry.new_entry(malloc, "Rhema", 17);
-    defer malloc.free(entry1);
-    std.debug.print("Value: {s} and key: {d}\n",
-        .{entry1.key, entry1.value});
+    const entry1 = try entry.new_entry(malloc, "Rhema", 17);
+    defer malloc.destroy(entry1);
 }
