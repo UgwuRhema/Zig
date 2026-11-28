@@ -2,10 +2,12 @@ const std = @import ("std");
 
 //create hash function
 fn hash(key: []const u8, size: u64) u64 {
+    //static assert
+    std.debug.assert(size > 0);
     var hashval: u64 = 0;
     //loop through string and hash
     for (key) |c| {
-        hashval = c * 31 + hashval;
+        hashval = c *% 31 +% hashval;
     }
     return hashval % size;
 }
@@ -16,6 +18,7 @@ const entry = struct {
     value: u64,
     next: ?*entry, //can be nullable
     fn new_entry(alloc: std.mem.Allocator, k: []const u8, v: u64) !*entry {
+        //allocate one entry
         const ne = try alloc.create(entry);
         ne.* = .{
             .key = k,
@@ -44,8 +47,25 @@ const table = struct {
     fn detable(self: *table, alloc: std.mem.Allocator) void {
         //we will just free the array for now
         alloc.free(self.bucket);
-        alloc.destroy(self); //and free itself, since it's
+        alloc.destroy(self); //and free itself, since it'su
                              //also on the heap
+    }
+    //insert/put/add function
+    fn map_put(self: *table, a: std.mem.Allocator, k: []const u8, v: u64) !void {
+        const hval = hash(k, self.bucket_size);
+        var found = self.bucket[hval];
+        while (found != null) : (found = found.?.next) {
+            if (found.?.key == k) {
+                found.?.value = v;
+                return;
+            }
+        }
+        //else if was not found...
+        //we create a new entry
+        const ne = try entry.new_entry(a, k, v);
+        ne.next = self.bucket[hval];
+        self.bucket[hval] = ne;
+        self.size += 1;
     }
 };
 
@@ -56,8 +76,5 @@ pub fn main() !void {
     const malloc = gpa.allocator();
     //now we start the table initialization
     var mymap = try table.new_table(malloc, 2);
-    defer mymap.detable(malloc); //free on function exit
-    //let's test out
-    const a = hash("Frint", 2);
-    std.debug.print("{d}\n", .{a});
+    defer mymap.detable(malloc);
 }
