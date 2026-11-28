@@ -4,6 +4,13 @@ const entry = struct {
     key: []const u8,
     value: u64,
     next: ?*entry, //can be nullable
+    fn new_entry(k: []const u8, v: u64) entry {
+        return entry{
+            .key = k,
+            .value = v,
+            .next = null,
+        };
+    }
 };
 
 const table = struct {
@@ -13,5 +20,6 @@ const table = struct {
 };
 
 pub fn main() !void {
-    std.debug.print("", .{}); 
+    const ne = entry.new_entry("hash", 17);
+    std.debug.print("{s} and {d}\n", .{ne.key, ne.value});
 }
