@@ -7,7 +7,8 @@ fn hash(key: []const u8, size: u64) u64 {
     var hashval: u64 = 0;
     //loop through string and hash
     for (key) |c| {
-        hashval = c *% 31 +% hashval;
+        //fix
+        hashval = hashval *% 32 +% c;
     }
     return hashval % size;
 }
@@ -45,6 +46,15 @@ const table = struct {
         return nt;
     }
     fn detable(self: *table, alloc: std.mem.Allocator) void {
+        //free each entry:
+        for (self.bucket) |head| {
+            var cur = head;
+            while (cur) |e| {
+                const next = e.next;
+                alloc.destroy(e);
+                cur = next;
+            }
+        }
         //we will just free the array for now
         alloc.free(self.bucket);
         alloc.destroy(self); //and free itself, since it'su
@@ -52,11 +62,11 @@ const table = struct {
     }
     //insert/put/add function
     fn map_put(self: *table, a: std.mem.Allocator, k: []const u8, v: u64) !void {
-        const hval = hash(k, self.bucket_size);
+        const hval: usize = @intCast(hash(k, self.bucket_size));
         var found = self.bucket[hval];
-        while (found != null) : (found = found.?.next) {
-            if (found.?.key == k) {
-                found.?.value = v;
+        while (found) |e| : (found = found.?.next) {
+            if (std.mem.eql(u8, e.key, k)) {
+                e.value = v;
                 return;
             }
         }
