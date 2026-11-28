@@ -20,12 +20,8 @@ const table = struct {
     bucket: []?*entry,
     bucket_size: u64,
     size: u64,
-    fn new_table(tab: u64) table {
-        var nt: table = undefined;
-        nt.size = 0;
-        nt.bucket_size = tab; 
-        return nt;
-    }
+    //fn new_table(tab: u64) !*table {
+    //}
 };
 
 pub fn main() !void {
@@ -36,4 +32,6 @@ pub fn main() !void {
     //now that we have the allocator, we can now create new entries
     const entry1 = try entry.new_entry(malloc, "Rhema", 17);
     defer malloc.destroy(entry1);
+    std.debug.print("{s} and {d}\n", .{entry1.key, entry1.value});
+    std.debug.print("{}\n", .{&entry1});
 }
