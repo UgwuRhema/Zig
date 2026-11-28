@@ -1,5 +1,15 @@
 const std = @import ("std");
 
+//create hash function
+fn hash(key: []const u8, size: u64) u64 {
+    var hashval: u64 = 0;
+    //loop through string and hash
+    for (key) |c| {
+        hashval = c * 31 + hashval;
+    }
+    return hashval % size;
+}
+
 //entry struct with constructor
 const entry = struct {
     key: []const u8,
@@ -20,8 +30,23 @@ const table = struct {
     bucket: []?*entry,
     bucket_size: u64,
     size: u64,
-    //fn new_table(tab: u64) !*table {
-    //}
+    fn new_table(alloc: std.mem.Allocator, tab: u64) !*table {
+        const nt = try alloc.create(table);
+        //set capacity
+        nt.*.bucket_size = tab;
+        nt.*.size = 0;
+        //allocate the bucket
+        nt.*.bucket = try alloc.alloc(?*entry, tab);
+        //clear the bucket
+        @memset(nt.*.bucket, null);
+        return nt;
+    }
+    fn detable(self: *table, alloc: std.mem.Allocator) void {
+        //we will just free the array for now
+        alloc.free(self.bucket);
+        alloc.destroy(self); //and free itself, since it's
+                             //also on the heap
+    }
 };
 
 pub fn main() !void {
@@ -29,9 +54,10 @@ pub fn main() !void {
     var gpa = std.heap.GeneralPurposeAllocator(.{}){};
     defer _ = gpa.deinit();
     const malloc = gpa.allocator();
-    //now that we have the allocator, we can now create new entries
-    const entry1 = try entry.new_entry(malloc, "Rhema", 17);
-    defer malloc.destroy(entry1);
-    std.debug.print("{s} and {d}\n", .{entry1.key, entry1.value});
-    std.debug.print("{}\n", .{&entry1});
+    //now we start the table initialization
+    var mymap = try table.new_table(malloc, 2);
+    defer mymap.detable(malloc); //free on function exit
+    //let's test out
+    const a = hash("Frint", 2);
+    std.debug.print("{d}\n", .{a});
 }
