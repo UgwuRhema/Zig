@@ -12,8 +12,8 @@ pub fn main() !void {
     //get file size
     const fd_size = try file.getEndPos();
     //allocate a buffer for it
-    var buffer = malloc.alloc(u8, fd_size);
-    defer buffer.free(); //free memory
-    _ = try file.readAll(&buffer);
-    std.debug.print("File Content: {s}\n", .{buffer});
+    const buffer = try malloc.alloc(u8, fd_size);
+    defer malloc.free(buffer); //free memory
+    _ = try file.readAll(buffer);
+    std.debug.print("File Content:\n {s}", .{buffer});
 }
