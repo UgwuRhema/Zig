@@ -1,4 +1,4 @@
-const std = @import ("std");
+const std = @import("std");
 
 //create hash function
 fn hash(key: []const u8, size: u64) u64 {
@@ -58,7 +58,7 @@ const table = struct {
         //we will just free the array for now
         alloc.free(self.bucket);
         alloc.destroy(self); //and free itself, since it'su
-                             //also on the heap
+        //also on the heap
     }
     //insert/put/add function
     fn map_put(self: *table, a: std.mem.Allocator, k: []const u8, v: u64) !void {
